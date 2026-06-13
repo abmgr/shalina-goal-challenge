@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Shalina Goal Challenge – FIFA 2026</title>
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:#0a1628;
+  color:#fff;
+  min-height:100vh;
+  touch-action:manipulation;
+}
+
+/* ─── TOKENS ──────────────────────────────────────────────────── */
+:root{
+  --blue:#0057A8;
+  --blue-light:#1a7fe8;
+  --teal:#00A79D;
+  --teal-light:#00cfc3;
+  --gold:#FFD700;
+  --grass:#1a6b2e;
+  --grass-light:#228b3b;
+  --red:#e83434;
+  --white:#ffffff;
+  --glass:rgba(0,87,168,0.18);
+  --glass-border:rgba(255,255,255,0.18);
+  --shadow:0 8px 32px rgba(0,0,0,0.45);
+  --radius:18px;
+}
+
+/* ─── SCREEN SYSTEM ───────────────────────────────────────────── */
+.screen{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  width:100%;
+  padding:20px 16px 40px;
+  position:relative;
+  overflow:hidden;
+}
+.screen.active{display:flex}
+
+/* ─── STADIUM BG ──────────────────────────────────────────────── */
+.stadium-bg{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 120% 60% at 50% 110%, #1a6b2e 0%, #0d3d18 45%, transparent 70%),
+    radial-gradient(ellipse 200% 80% at 50% 120%, rgba(0,87,168,0.35) 0%, transparent 60%),
+    conic-gradient(from 270deg at 50% -10%,
+      rgba(255,220,50,0.06) 0deg, transparent 40deg,
+      rgba(255,220,50,0.06) 80deg, transparent 120deg,
+      rgba(255,220,50,0.06) 160deg, transparent 200deg,
+      rgba(255,220,50,0.06) 240deg, transparent 280deg,
+      rgba(255,220,50,0.06) 320deg, transparent 360deg),
+    linear-gradient(180deg,#040c1e 0%,#0a1628 40%,#0d3d18 100%);
+}
+/* Pitch stripes */
+.stadium-bg::after{
+  content:'';position:absolute;inset:55% 0 0 0;
+  background:repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 40px,
+    transparent 40px, transparent 80px
+  );
+}
+
+/* ─── GLASS CARD ──────────────────────────────────────────────── */
+.card{
+  background:rgba(5,20,50,0.72);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:var(--radius);
+  padding:28px 24px;
+  width:100%;max-width:440px;
+  box-shadow:var(--shadow);
+  position:relative;z-index:2;
+}
+
+/* ─── LOGO ─────────────────────────────────────────────────────── */
+.logo-wrap{
+  text-align:center;margin-bottom:8px;position:relative;z-index:2;
+}
+.logo-img{
+  width:clamp(120px,40vw,180px);
+  height:auto;
+  /* fallback if image missing */
+  background:rgba(0,87,168,0.3);
+  border-radius:12px;
+  padding:4px;
+}
+.logo-placeholder{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:clamp(120px,40vw,180px);height:70px;
+  background:var(--glass);border:1px solid var(--glass-border);
+  border-radius:12px;font-size:13px;color:rgba(255,255,255,0.5);
+  font-style:italic;letter-spacing:0.5px;
+}
+
+/* ─── TITLE BADGE ──────────────────────────────────────────────── */
+.title-badge{
+  text-align:center;position:relative;z-index:2;margin:6px 0 4px;
+}
+.title-badge h1{
+  font-size:clamp(22px,6vw,34px);
+  font-weight:900;letter-spacing:1px;
+  text-transform:uppercase;
+  background:linear-gradient(135deg,#fff 30%,var(--gold) 70%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  text-shadow:none;
+  line-height:1.1;
+}
+.title-badge .subtitle{
+  font-size:clamp(11px,3vw,14px);color:var(--teal-light);
+  letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-top:4px;
+}
+
+/* ─── FOOTBALL ANIMATION ─────────────────────────────────────── */
+.ball-anim{
+  width:clamp(60px,18vw,90px);
+  height:clamp(60px,18vw,90px);
+  margin:10px auto;
+  position:relative;z-index:2;
+  animation:ballSpin 4s linear infinite,ballFloat 3s ease-in-out infinite alternate;
+}
+@keyframes ballSpin{to{transform:rotate(360deg)}}
+@keyframes ballFloat{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(-10px) rotate(360deg)}}
+
+/* ─── LANG BUTTONS ──────────────────────────────────────────────── */
+.lang-row{
+  display:flex;gap:14px;margin-top:14px;
+  flex-wrap:wrap;justify-content:center;
+  position:relative;z-index:2;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 28px;border:none;cursor:pointer;
+  border-radius:50px;font-size:16px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;
+  transition:all .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--teal));
+  color:#fff;
+  box-shadow:0 4px 20px rgba(0,87,168,0.5);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,87,168,0.6)}
+.btn-primary:active{transform:translateY(0)}
+.btn-gold{
+  background:linear-gradient(135deg,#c89000,var(--gold));
+  color:#0a1628;
+  box-shadow:0 4px 20px rgba(255,215,0,0.4);
+}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,215,0,0.5)}
+.btn-outline{
+  background:transparent;color:#fff;
+  border:2px solid rgba(255,255,255,0.4);
+}
+.btn-outline:hover{border-color:#fff;background:rgba(255,255,255,0.08)}
+.btn-danger{
+  background:linear-gradient(135deg,#b02020,var(--red));
+  color:#fff;
+  box-shadow:0 4px 20px rgba(232,52,52,0.4);
+}
+.btn-lg{
+  font-size:18px;padding:16px 36px;width:100%;max-width:320px;
+}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+
+/* ─── FORM ────────────────────────────────────────────────────── */
+.form-group{margin-bottom:16px;position:relative}
+.form-group label{
+  display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--teal-light);margin-bottom:6px;
+}
+.form-group input{
+  width:100%;padding:13px 16px;
+  background:rgba(255,255,255,0.07);
+  border:1.5px solid rgba(255,255,255,0.18);
+  border-radius:12px;color:#fff;font-size:15px;
+  transition:border-color .2s;outline:none;
+  -webkit-appearance:none;
+}
+.form-group input:focus{border-color:var(--teal);background:rgba(0,167,157,0.1)}
+.form-group input::placeholder{color:rgba(255,255,255,0.3)}
+.form-group input[type=number]::-webkit-inner-spin-button,
+.form-group input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+
+.error-msg{
+  background:rgba(232,52,52,0.18);border:1px solid rgba(232,52,52,0.5);
+  border-radius:10px;padding:12px 14px;font-size:13px;color:#ffaaaa;
+  margin-bottom:14px;display:none;text-align:center;line-height:1.4;
+}
+.error-msg.show{display:block}
+.info-msg{
+  background:rgba(0,167,157,0.15);border:1px solid rgba(0,167,157,0.4);
+  border-radius:10px;padding:10px 14px;font-size:12px;color:var(--teal-light);
+  margin-bottom:12px;text-align:center;line-height:1.4;
+}
+
+/* ─── PROCESSING ───────────────────────────────────────────────── */
+#screen-processing .spinner{
+  width:64px;height:64px;
+  border:5px solid rgba(255,255,255,0.1);
+  border-top-color:var(--teal);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin:0 auto 20px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── GAME FIELD ───────────────────────────────────────────────── */
+#screen-game{
+  padding:0;justify-content:flex-start;
+}
+.game-header{
+  width:100%;background:rgba(0,10,30,0.85);
+  backdrop-filter:blur(10px);
+  padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:10;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.game-header .score-board{
+  display:flex;gap:6px;
+}
+.shot-dot{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.4);
+  background:rgba(255,255,255,0.1);
+  transition:all .3s ease;
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+}
+.shot-dot.goal{background:var(--teal);border-color:var(--teal-light);box-shadow:0 0 8px var(--teal)}
+.shot-dot.miss{background:var(--red);border-color:#ff6b6b;box-shadow:0 0 8px var(--red)}
+.shot-counter{font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1px}
+
+/* Goal net SVG */
+.goal-net-wrap{
+  width:100%;max-width:500px;
+  margin:0 auto;
+  position:relative;z-index:2;
+  padding:0 16px;
+  margin-top:clamp(20px,5vw,40px);
+}
+
+/* Shot zone – click target */
+#shot-zone{
+  width:100%;
+  aspect-ratio:3/2;
+  max-width:500px;
+  position:relative;
+  cursor:crosshair;
+  user-select:none;
+  border-radius:8px;
+  overflow:hidden;
+}
+
+/* Goalkeeper */
+#goalkeeper{
+  position:absolute;
+  bottom:0;
+  width:clamp(48px,14vw,72px);
+  height:clamp(64px,18vw,90px);
+  transition:left .18s ease;
+  z-index:3;
+}
+
+/* Aim cursor */
+#aim-cursor{
+  width:28px;height:28px;
+  border-radius:50%;
+  border:2px solid rgba(255,220,50,0.8);
+  background:rgba(255,220,50,0.15);
+  position:absolute;pointer-events:none;z-index:5;
+  transform:translate(-50%,-50%);
+  display:none;
+  transition:border-color .1s;
+}
+/* Shoot flash */
+.goal-flash{
+  position:absolute;inset:0;
+  background:rgba(0,210,100,0.35);
+  border-radius:8px;
+  opacity:0;
+  pointer-events:none;
+  z-index:6;
+  transition:opacity .1s;
+}
+.miss-flash{
+  position:absolute;inset:0;
+  background:rgba(220,50,50,0.35);
+  border-radius:8px;
+  opacity:0;
+  pointer-events:none;
+  z-index:6;
+  transition:opacity .1s;
+}
+
+.shot-result-label{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  font-size:clamp(28px,9vw,52px);
+  font-weight:900;letter-spacing:2px;
+  text-transform:uppercase;
+  text-shadow:0 2px 12px rgba(0,0,0,0.6);
+  pointer-events:none;z-index:8;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.shot-result-label.show{transform:translate(-50%,-50%) scale(1)}
+.shot-result-label.goal-lbl{color:var(--gold)}
+.shot-result-label.miss-lbl{color:#ff6b6b}
+
+.shoot-hint{
+  font-size:13px;color:rgba(255,255,255,0.55);
+  text-align:center;margin-top:8px;letter-spacing:0.5px;
+  position:relative;z-index:2;
+}
+.shoot-hint.hidden{visibility:hidden}
+
+/* Ball flying */
+#ball-fly{
+  width:clamp(22px,6vw,32px);
+  height:clamp(22px,6vw,32px);
+  border-radius:50%;
+  position:absolute;
+  transform:translate(-50%,-50%);
+  z-index:7;
+  opacity:0;
+  transition:none;
+  pointer-events:none;
+}
+
+/* ─── PRODUCT LOGOS STRIP ──────────────────────────────────────── */
+.product-strip{
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(6px,2vw,14px);
+  margin:8px 0;
+  position:relative;z-index:2;
+  flex-wrap:wrap;
+}
+.prod-logo{
+  width:clamp(70px,18vw,110px);
+  height:clamp(36px,9vw,52px);
+  object-fit:contain;
+  background:rgba(255,255,255,0.08);
+  border-radius:8px;
+  padding:6px;
+  border:1px solid rgba(255,255,255,0.12);
+}
+.prod-logo-placeholder{
+  width:clamp(70px,18vw,110px);
+  height:clamp(36px,9vw,52px);
+  background:rgba(255,255,255,0.08);
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;color:rgba(255,255,255,0.4);
+  text-align:center;padding:3px;line-height:1.2;
+}
+
+/* ─── RESULT SCREEN ───────────────────────────────────────────── */
+.result-hero{
+  text-align:center;margin-bottom:16px;position:relative;z-index:2;
+}
+.goals-big{
+  font-size:clamp(56px,18vw,88px);font-weight:900;
+  background:linear-gradient(135deg,var(--gold),#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;line-height:1;
+}
+.goals-big-label{
+  font-size:13px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,0.6);margin-top:2px;
+}
+.result-msg{
+  font-size:clamp(16px,4.5vw,22px);font-weight:700;
+  text-align:center;margin:8px 0;line-height:1.3;
+}
+.gift-badge{
+  background:linear-gradient(135deg,rgba(0,87,168,0.4),rgba(0,167,157,0.4));
+  border:1px solid var(--teal);
+  border-radius:16px;padding:16px;
+  text-align:center;margin:12px 0;
+}
+.gift-icon{
+  width:clamp(80px,22vw,120px);
+  height:auto;
+  margin:0 auto 8px;
+  display:block;
+  /* placeholder visual */
+  background:rgba(255,255,255,0.07);
+  border-radius:12px;
+  padding:8px;
+  border:1px solid rgba(255,255,255,0.1);
+}
+.gift-icon-placeholder{
+  width:clamp(80px,22vw,120px);height:clamp(80px,22vw,120px);
+  background:rgba(0,87,168,0.2);
+  border:1px dashed rgba(255,255,255,0.25);
+  border-radius:12px;margin:0 auto 8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:rgba(255,255,255,0.4);
+  text-align:center;padding:8px;
+}
+.gift-name{font-size:clamp(14px,3.5vw,18px);font-weight:700;color:var(--gold)}
+.gift-qty{font-size:clamp(22px,6vw,32px);font-weight:900;color:var(--white);margin:4px 0}
+
+/* Shot recap row */
+.recap-dots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.recap-dot{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;
+  border:2px solid transparent;
+}
+.recap-dot.goal{background:rgba(0,167,157,0.25);border-color:var(--teal)}
+.recap-dot.miss{background:rgba(232,52,52,0.2);border-color:var(--red)}
+
+/* ─── ADMIN ────────────────────────────────────────────────────── */
+#screen-admin{background:#111;min-height:100vh;padding:0}
+.admin-wrap{
+  max-width:1100px;margin:0 auto;padding:16px;
+}
+.admin-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 0;border-bottom:1px solid #333;margin-bottom:16px;flex-wrap:wrap;gap:10px;
+}
+.admin-header h2{font-size:20px;font-weight:800;color:var(--teal-light)}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:#1a2535;border-radius:12px;padding:14px;text-align:center}
+.stat-card .num{font-size:28px;font-weight:900;color:var(--gold)}
+.stat-card .lbl{font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.admin-table-wrap{overflow-x:auto;border-radius:12px;border:1px solid #2a3545}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#1a2535;padding:10px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--teal-light);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #1e2c3e;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(0,87,168,0.08)}
+.badge{display:inline-block;padding:2px 8px;border-radius:50px;font-size:11px;font-weight:700}
+.badge-goal{background:rgba(0,167,157,0.2);color:var(--teal-light);border:1px solid var(--teal)}
+.badge-miss{background:rgba(232,52,52,0.15);color:#ff8888;border:1px solid var(--red)}
+.btn-sm{padding:7px 14px;font-size:12px}
+
+/* ─── CONFETTI ──────────────────────────────────────────────────── */
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100;overflow:hidden}
+.confetti-piece{
+  position:absolute;top:-10px;
+  width:8px;height:12px;
+  border-radius:2px;
+  animation:confettiFall linear forwards;
+}
+@keyframes confettiFall{
+  to{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+/* ─── UTILITY ──────────────────────────────────────────────────── */
+.sep{height:1px;background:rgba(255,255,255,0.1);margin:12px 0}
+.text-center{text-align:center}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}
+.w-full{width:100%}
+.flex-col{display:flex;flex-direction:column;align-items:center;gap:10px}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────── */
+@media(min-width:600px){
+  .card{padding:36px 32px}
+}
+@media(min-width:1024px){
+  #shot-zone{max-width:560px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="stadium-bg"></div>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 0 – LANGUAGE SELECTION
+═══════════════════════════════════════════════ -->
+<section class="screen active" id="screen-lang">
+  <div class="logo-wrap">
+    <!-- Replace src with your Shalina logo path -->
+    <img src="assets/shalina-logo.png" class="logo-img" alt="Shalina"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+    <span class="logo-placeholder" style="display:none">Shalina Logo</span>
+  </div>
+
+  <div class="title-badge">
+    <h1>Goal Challenge</h1>
+    <div class="subtitle">⚽ FIFA 2026 Edition</div>
+  </div>
+
+  <!-- Ball SVG -->
+  <div class="ball-anim">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#fff" stroke="#ddd" stroke-width="2"/>
+      <polygon points="50,14 58,28 44,36 36,22" fill="#222"/>
+      <polygon points="50,14 68,20 72,38 58,28" fill="#222"/>
+      <polygon points="86,50 72,38 74,22 90,30" fill="#222"/>
+      <polygon points="86,50 90,68 74,74 72,58" fill="#222"/>
+      <polygon points="50,86 58,72 74,74 66,88" fill="#222"/>
+      <polygon points="50,86 36,78 34,62 50,70" fill="#222"/>
+      <polygon points="14,50 28,62 26,78 10,70" fill="#222"/>
+      <polygon points="14,50 10,32 26,26 28,42" fill="#222"/>
+    </svg>
+  </div>
+
+  <div class="card" style="max-width:380px;text-align:center">
+    <p style="font-size:14px;color:rgba(255,255,255,0.7);margin-bottom:16px;line-height:1.5">
+      Select your language / <span style="color:var(--teal-light)">Seleccione o seu idioma</span>
+    </p>
+    <div class="lang-row">
+      <button class="btn btn-primary btn-lg" onclick="selectLang('en')">🇬🇧 English</button>
+      <button class="btn btn-outline btn-lg" onclick="selectLang('pt')">🇦🇴 Português</button>
+    </div>
+  </div>
+
+  <!-- Product strip -->
+  <div class="product-strip mt-16">
+    <img src="assets/amidol.png" class="prod-logo" alt="Amidol"/>
+    <img src="assets/ibucap.png" class="prod-logo" alt="Ibucap"/>
+    <img src="assets/shalartem.png" class="prod-logo" alt="Shal'Artem"/>
+    <img src="assets/polygel.png" class="prod-logo" alt="Polygel"/>
+    <img src="assets/anaflam.png" class="prod-logo" alt="Anaflam"/>
+  </div>
+  <p style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:8px;letter-spacing:1px;position:relative;z-index:2">
+    POWERED BY SHALINA HEALTHCARE
+  </p>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 1 – REGISTRATION
+═══════════════════════════════════════════════ -->
+<section class="screen" id="screen-register">
+  <div class="card" style="margin-top:20px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:26px;font-weight:900;letter-spacing:1px;background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text" id="reg-title">Register to Play</div>
+      <div style="font-size:12px;color:var(--teal-light);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px" id="reg-subtitle">Enter your details below</div>
+    </div>
+
+    <div class="info-msg" id="reg-info">Purchase of 25,000 Kwz or more required to play.</div>
+    <div class="error-msg" id="reg-error"></div>
+
+    <div class="form-group">
+      <label id="lbl-name">Customer Name</label>
+      <input type="text" id="f-name" placeholder="Full name" autocomplete="name"/>
+    </div>
+    <div class="form-group">
+      <label id="lbl-code">Customer Code</label>
+      <input type="text" id="f-code" placeholder="e.g. CUST-0012" autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <label id="lbl-invoice">Invoice Code</label>
+      <input type="text" id="f-invoice" placeholder="e.g. INV-20240601" autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <label id="lbl-amount">Sales Amount (Kwz)</label>
+      <input type="number" id="f-amount" placeholder="e.g. 30000" min="0"/>
+    </div>
+    <div class="form-group">
+      <label id="lbl-date">Date of Purchase</label>
+      <input type="date" id="f-date"/>
+    </div>
+
+    <button class="btn btn-primary btn-lg mt-12" onclick="submitRegistration()" id="btn-play">
+      ⚽ Play Now
+    </button>
+    <button class="btn btn-outline mt-8 w-full" onclick="goTo('screen-lang')" id="btn-back-lang" style="font-size:13px;padding:10px">← Back</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 2 – PROCESSING
+═══════════════════════════════════════════════ -->
+<section class="screen" id="screen-processing">
+  <div class="text-center" style="position:relative;z-index:2">
+    <div class="spinner"></div>
+    <div style="font-size:18px;font-weight:700;letter-spacing:1px" id="proc-msg">Validating your entry…</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:6px" id="proc-sub">Please wait</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 3 – GAME
+═══════════════════════════════════════════════ -->
+<section class="screen" id="screen-game" style="justify-content:flex-start">
+
+  <div class="game-header">
+    <div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:1px;text-transform:uppercase" id="g-player-label">Player</div>
+      <div style="font-size:14px;font-weight:700" id="g-player-name">—</div>
+    </div>
+    <div style="text-align:center">
+      <div class="shot-counter" id="g-shot-counter">Shot 1 / 5</div>
+      <div class="score-board" id="g-score-dots">
+        <div class="shot-dot" id="dot-0"></div>
+        <div class="shot-dot" id="dot-1"></div>
+        <div class="shot-dot" id="dot-2"></div>
+        <div class="shot-dot" id="dot-3"></div>
+        <div class="shot-dot" id="dot-4"></div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:1px;text-transform:uppercase" id="g-goals-label">Goals</div>
+      <div style="font-size:22px;font-weight:900;color:var(--gold)" id="g-goals-count">0</div>
+    </div>
+  </div>
+
+  <!-- Goal net + pitch -->
+  <div class="goal-net-wrap">
+    <div id="shot-zone">
+      <!-- Goal net SVG -->
+      <svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg"
+           style="width:100%;height:100%;position:absolute;top:0;left:0;z-index:1">
+        <!-- Pitch -->
+        <rect width="420" height="280" fill="#1a6b2e"/>
+        <rect x="0" y="0" width="420" height="280"
+              fill="url(#stripes)"/>
+        <defs>
+          <pattern id="stripes" width="60" height="280" patternUnits="userSpaceOnUse">
+            <rect width="30" height="280" fill="rgba(255,255,255,0.04)"/>
+          </pattern>
+        </defs>
+        <!-- Penalty arc -->
+        <path d="M 140 230 Q 210 180 280 230" stroke="white" stroke-width="1.5" fill="none" opacity="0.4"/>
+        <!-- Goal box outer -->
+        <rect x="100" y="40" width="220" height="130" stroke="white" stroke-width="2" fill="none" opacity="0.5"/>
+        <!-- Goal frame -->
+        <rect x="130" y="20" width="160" height="110" fill="rgba(0,0,0,0.55)" stroke="#aaa" stroke-width="2.5" rx="2"/>
+        <!-- Net lines vertical -->
+        <line x1="150" y1="20" x2="150" y2="130" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="170" y1="20" x2="170" y2="130" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="190" y1="20" x2="190" y2="130" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="210" y1="20" x2="210" y2="130" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="230" y1="20" x2="230" y2="130" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="250" y1="20" x2="250" y2="130" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="270" y1="20" x2="270" y2="130" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <!-- Net lines horizontal -->
+        <line x1="130" y1="42" x2="290" y2="42" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="130" y1="64" x2="290" y2="64" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="130" y1="86" x2="290" y2="86" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <line x1="130" y1="108" x2="290" y2="108" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <!-- Penalty spot -->
+        <circle cx="210" cy="240" r="4" fill="white" opacity="0.7"/>
+        <!-- Ball on spot visual hint -->
+        <circle cx="210" cy="240" r="9" fill="none" stroke="white" stroke-width="1" opacity="0.3"/>
+      </svg>
+
+      <!-- Aim cursor -->
+      <div id="aim-cursor"></div>
+
+      <!-- Goalkeeper SVG -->
+      <svg id="goalkeeper" viewBox="0 0 70 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Body (Shalina blue kit) -->
+        <rect x="15" y="38" width="40" height="40" rx="6" fill="#0057A8"/>
+        <!-- Arms extended -->
+        <rect x="-2" y="42" width="18" height="14" rx="4" fill="#0057A8"/>
+        <rect x="54" y="42" width="18" height="14" rx="4" fill="#0057A8"/>
+        <!-- Gloves (teal) -->
+        <ellipse cx="5" cy="49" rx="9" ry="8" fill="#00A79D"/>
+        <ellipse cx="65" cy="49" rx="9" ry="8" fill="#00A79D"/>
+        <!-- Shorts -->
+        <rect x="15" y="68" width="16" height="18" rx="3" fill="#003d78"/>
+        <rect x="39" y="68" width="16" height="18" rx="3" fill="#003d78"/>
+        <!-- Socks -->
+        <rect x="17" y="84" width="12" height="12" rx="2" fill="#fff"/>
+        <rect x="41" y="84" width="12" height="12" rx="2" fill="#fff"/>
+        <!-- Shoes -->
+        <ellipse cx="22" cy="97" rx="10" ry="5" fill="#222"/>
+        <ellipse cx="48" cy="97" rx="10" ry="5" fill="#222"/>
+        <!-- Head -->
+        <circle cx="35" cy="28" r="16" fill="#f5c8a0"/>
+        <!-- Hair -->
+        <path d="M 20 22 Q 35 8 50 22 L 50 26 Q 35 16 20 26 Z" fill="#3a1a00"/>
+        <!-- Eyes -->
+        <circle cx="29" cy="28" r="2.5" fill="#2a2a2a"/>
+        <circle cx="41" cy="28" r="2.5" fill="#2a2a2a"/>
+        <!-- Gloves shine -->
+        <ellipse cx="4" cy="47" rx="3" ry="2" fill="rgba(255,255,255,0.4)"/>
+        <ellipse cx="66" cy="47" rx="3" ry="2" fill="rgba(255,255,255,0.4)"/>
+      </svg>
+
+      <!-- Ball flying -->
+      <svg id="ball-fly" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
+        <polygon points="20,6 24,12 18,15 14,9" fill="#222"/>
+        <polygon points="34,20 28,15 29,9 36,12" fill="#222"/>
+        <polygon points="20,34 24,28 30,30 26,36" fill="#222"/>
+        <polygon points="6,28 10,22 4,18 2,26" fill="#222"/>
+        <polygon points="6,12 12,15 8,22 2,18" fill="#222"/>
+      </svg>
+
+      <!-- Flash overlays -->
+      <div class="goal-flash" id="goal-flash"></div>
+      <div class="miss-flash" id="miss-flash"></div>
+
+      <!-- Shot result label -->
+      <div class="shot-result-label" id="shot-result-label"></div>
+    </div>
+
+    <div class="shoot-hint" id="shoot-hint">Tap inside the goal to aim & shoot</div>
+  </div>
+
+  <!-- Shoot button (mobile convenience) -->
+  <div style="position:relative;z-index:2;margin-top:12px;width:100%;display:flex;justify-content:center;padding:0 16px">
+    <button class="btn btn-gold btn-lg" id="btn-shoot" onclick="handleShootBtn()" disabled>
+      🎯 <span id="btn-shoot-lbl">Aim First</span>
+    </button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 4 – RESULT
+═══════════════════════════════════════════════ -->
+<section class="screen" id="screen-result">
+  <div class="confetti-container" id="confetti-container"></div>
+  <div class="card">
+    <div class="result-hero">
+      <div class="goals-big" id="r-goals-big">3</div>
+      <div class="goals-big-label" id="r-goals-label">GOALS SCORED</div>
+    </div>
+
+    <div class="recap-dots" id="r-recap-dots"></div>
+    <div class="sep"></div>
+
+    <!-- WIN state -->
+    <div id="r-win-section">
+      <div class="result-msg" id="r-win-msg">🎉 Congratulations!</div>
+      <div class="gift-badge">
+        <!-- Replace src with Germol product image -->
+        <img src="assets/germol-soap.png" class="gift-icon" alt="Germol Soap"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="gift-icon-placeholder" style="display:none">Germol Soap 75g Image</div>
+        <div class="gift-name" id="r-gift-name">Germol Soap 75g</div>
+        <div class="gift-qty" id="r-gift-qty">× 3</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:4px" id="r-gift-sub">Show this screen to collect your gift</div>
+      </div>
+    </div>
+
+    <!-- LOSS state -->
+    <div id="r-loss-section" style="display:none;text-align:center">
+      <div style="font-size:48px;margin:10px 0">😔</div>
+      <div class="result-msg" id="r-loss-msg">Thank you for participating!</div>
+      <div style="font-size:14px;color:rgba(255,255,255,0.6);margin-top:6px" id="r-loss-sub">Better luck next time. Come back tomorrow!</div>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Product strip on result -->
+    <div class="product-strip">
+      <img src="assets/amidol.png" class="prod-logo" alt="Amidol"/>
+      <img src="assets/ibucap.png" class="prod-logo" alt="Ibucap"/>
+      <img src="assets/shalartem.png" class="prod-logo" alt="Shal'Artem"/>
+      <img src="assets/polygel.png" class="prod-logo" alt="Polygel"/>
+      <img src="assets/anaflam.png" class="prod-logo" alt="Anaflam"/>
+    </div>
+
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-outline w-full" onclick="resetGame()" id="btn-play-again" style="font-size:13px;padding:10px">
+        ← New Player
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 5 – DUPLICATE / INELIGIBLE
+═══════════════════════════════════════════════ -->
+<section class="screen" id="screen-blocked">
+  <div class="card" style="text-align:center">
+    <div style="font-size:52px;margin-bottom:10px" id="blocked-icon">🚫</div>
+    <div style="font-size:22px;font-weight:800;margin-bottom:10px;color:var(--gold)" id="blocked-title">Already Played</div>
+    <div style="font-size:15px;color:rgba(255,255,255,0.7);line-height:1.6" id="blocked-msg">You have already played today. Please come back tomorrow.</div>
+    <button class="btn btn-outline mt-16 w-full" onclick="resetGame()" id="btn-blocked-back">← Back to Start</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 6 – ADMIN LOGIN
+═══════════════════════════════════════════════ -->
+<section class="screen" id="screen-admin-login">
+  <div class="card" style="max-width:360px">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:32px;margin-bottom:6px">🔐</div>
+      <div style="font-size:20px;font-weight:800;color:var(--teal-light)">Admin Panel</div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="admin-pw" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')adminLogin()"/>
+    </div>
+    <div class="error-msg" id="admin-login-error">Incorrect password.</div>
+    <button class="btn btn-primary btn-lg mt-8 w-full" onclick="adminLogin()">Login</button>
+    <button class="btn btn-outline mt-8 w-full" onclick="goTo('screen-lang')" style="font-size:13px;padding:10px">← Back to Game</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SCREEN 7 – ADMIN DASHBOARD
+═══════════════════════════════════════════════ -->
+<section class="screen" id="screen-admin" style="padding:0;background:#0d1520;align-items:stretch;justify-content:flex-start">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <h2>📊 Shalina Goal Challenge — Admin</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-danger btn-sm" onclick="adminLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="stat-cards" id="admin-stats"></div>
+
+    <div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="text" id="admin-search" placeholder="Search by name / code…"
+             style="padding:8px 12px;background:#1a2535;border:1px solid #2a3545;border-radius:8px;color:#fff;font-size:13px;flex:1;min-width:160px;outline:none"
+             oninput="renderAdminTable()"/>
+      <select id="admin-filter" onchange="renderAdminTable()"
+              style="padding:8px 12px;background:#1a2535;border:1px solid #2a3545;border-radius:8px;color:#fff;font-size:13px;outline:none">
+        <option value="all">All Records</option>
+        <option value="duplicate">Duplicates Only</option>
+        <option value="ineligible">Ineligible Only</option>
+      </select>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table>
+        <thead>
+          <tr id="admin-thead"></tr>
+        </thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:8px;text-align:right" id="admin-count"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════ -->
+<script>
+/* ─── CONSTANTS ─────────────────────────────────── */
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7SfaKsbPkS4dUeIBglyOoKOMa8mFpM3rPfSQo1v6iP1jp3dBtx4-y9iRynik3ntRL/exec"; // ← paste your Apps Script URL
+const ADMIN_PASSWORD    = "shalina2026";            // ← change in production
+const MIN_PURCHASE      = 25000;
+const SHOT_PROBS        = [0.55, 0.50, 0.50, 0.45, 0.40];
+const PRODUCT_NAME      = "Germol Soap 75g";
+const STORAGE_PREFIX    = "shal_played_";
+
+/* ─── STATE ─────────────────────────────────────── */
+let lang = "en";
+let player = {};
+let shotResults = [];
+let currentShot = 0;
+let goalsScored = 0;
+let aimX = null, aimY = null;
+let shooting = false;
+let gkPosition = "center"; // left | center | right
+
+/* ─── TRANSLATIONS ──────────────────────────────── */
+const T = {
+  en:{
+    regTitle:"Register to Play",
+    regSub:"Enter your details below",
+    regInfo:"Purchase of 25,000 Kwz or more required to play.",
+    lblName:"Customer Name",lblCode:"Customer Code",lblInvoice:"Invoice Code",
+    lblAmount:"Sales Amount (Kwz)",lblDate:"Date of Purchase",
+    btnPlay:"⚽ Play Now",btnBack:"← Back",
+    errFill:"Please fill in all fields.",
+    errAmount:`Minimum purchase of ${MIN_PURCHASE.toLocaleString()} Kwz required to play.`,
+    errDuplicate:"You have already played today. Please come back tomorrow.",
+    procMsg:"Validating your entry…",procSub:"Please wait",
+    shotHint:"Tap inside the goal to aim & shoot",
+    btnAimFirst:"Aim First",btnShoot:"🎯 Shoot!",
+    goalLbl:"GOAL!",missLbl:"MISS!",
+    shotCounter:"Shot",of:"of",
+    gPlayerLbl:"Player",gGoalsLbl:"Goals",
+    rGoalsLbl:"GOALS SCORED",
+    rWinMsg:"🎉 Congratulations!",
+    rGiftSub:"Show this screen to collect your gift",
+    rLossMsg:"Thank you for participating!",
+    rLossSub:"Better luck next time. Come back tomorrow!",
+    btnNewPlayer:"← New Player",
+    blockedTitle:"Already Played",
+    blockedMsg:"You have already played today. Please come back tomorrow.",
+    ineligTitle:"Not Eligible",
+    ineligMsg:`You need a purchase of ${MIN_PURCHASE.toLocaleString()} Kwz or more to participate.`,
+    btnBlockedBack:"← Back to Start",
+    rWinFull:"You have won"
+  },
+  pt:{
+    regTitle:"Registe-se para Jogar",
+    regSub:"Preencha os seus dados abaixo",
+    regInfo:"É necessária uma compra de 25.000 Kwz ou mais para participar.",
+    lblName:"Nome do Cliente",lblCode:"Código do Cliente",lblInvoice:"Código da Fatura",
+    lblAmount:"Valor da Compra (Kwz)",lblDate:"Data da Compra",
+    btnPlay:"⚽ Jogar Agora",btnBack:"← Voltar",
+    errFill:"Por favor preencha todos os campos.",
+    errAmount:`É necessária uma compra mínima de ${MIN_PURCHASE.toLocaleString()} Kwz para jogar.`,
+    errDuplicate:"Já jogou hoje. Volte amanhã, por favor.",
+    procMsg:"A validar a sua inscrição…",procSub:"Aguarde por favor",
+    shotHint:"Toque dentro da baliza para apontar e rematar",
+    btnAimFirst:"Aponte Primeiro",btnShoot:"🎯 Rematar!",
+    goalLbl:"GOLO!",missLbl:"FALHADO!",
+    shotCounter:"Remate",of:"de",
+    gPlayerLbl:"Jogador",gGoalsLbl:"Golos",
+    rGoalsLbl:"GOLOS MARCADOS",
+    rWinMsg:"🎉 Parabéns!",
+    rGiftSub:"Mostre este ecrã para levantar o seu prémio",
+    rLossMsg:"Obrigado por participar!",
+    rLossSub:"Melhor sorte na próxima vez. Volte amanhã!",
+    btnNewPlayer:"← Novo Jogador",
+    blockedTitle:"Já Jogou",
+    blockedMsg:"Já jogou hoje. Volte amanhã, por favor.",
+    ineligTitle:"Não Elegível",
+    ineligMsg:`Necessita de uma compra de ${MIN_PURCHASE.toLocaleString()} Kwz ou mais para participar.`,
+    btnBlockedBack:"← Voltar ao Início",
+    rWinFull:"Ganhou"
+  }
+};
+const t = k => T[lang][k] || k;
+
+/* ─── SCREEN NAVIGATION ─────────────────────────── */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ─── LANGUAGE SELECTION ────────────────────────── */
+function selectLang(l){
+  lang = l;
+  applyTranslations();
+  // Pre-fill today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').value = today;
+  document.getElementById('f-date').max  = today;
+  goTo('screen-register');
+}
+
+function applyTranslations(){
+  const ids = {
+    'reg-title':'regTitle','reg-subtitle':'regSub','reg-info':'regInfo',
+    'lbl-name':'lblName','lbl-code':'lblCode','lbl-invoice':'lblInvoice',
+    'lbl-amount':'lblAmount','lbl-date':'lblDate',
+    'btn-play':'btnPlay','btn-back-lang':'btnBack',
+    'proc-msg':'procMsg','proc-sub':'procSub',
+    'shoot-hint':'shotHint','btn-shoot-lbl':'btnAimFirst',
+    'g-player-label':'gPlayerLbl','g-goals-label':'gGoalsLbl',
+    'r-goals-label':'rGoalsLbl',
+    'r-win-msg':'rWinMsg','r-gift-sub':'rGiftSub',
+    'r-loss-msg':'rLossMsg','r-loss-sub':'rLossSub',
+    'btn-play-again':'btnNewPlayer',
+    'btn-blocked-back':'btnBlockedBack',
+  };
+  for(const [id,key] of Object.entries(ids)){
+    const el = document.getElementById(id);
+    if(el) el.textContent = t(key);
+  }
+}
+
+/* ─── DUPLICATE CHECK ────────────────────────────── */
+function playedKey(code, invoiceCode, date){
+  return `${STORAGE_PREFIX}${code}_${invoiceCode}_${date}`;
+}
+function hasPlayed(code, invoiceCode, date){
+  return !!localStorage.getItem(playedKey(code, invoiceCode, date));
+}
+function markPlayed(code, invoiceCode, date){
+  localStorage.setItem(playedKey(code, invoiceCode, date), '1');
+}
+
+/* ─── REGISTRATION ───────────────────────────────── */
+function submitRegistration(){
+  const name    = document.getElementById('f-name').value.trim();
+  const code    = document.getElementById('f-code').value.trim();
+  const invoice = document.getElementById('f-invoice').value.trim();
+  const amount  = parseFloat(document.getElementById('f-amount').value);
+  const date    = document.getElementById('f-date').value;
+  const errEl   = document.getElementById('reg-error');
+
+  errEl.classList.remove('show');
+
+  if(!name||!code||!invoice||!amount||!date){
+    errEl.textContent = t('errFill');
+    errEl.classList.add('show');
+    return;
+  }
+
+  // Eligibility check — log ineligible attempt to sheet
+  if(amount < MIN_PURCHASE){
+    const ineligData = {name, code, invoice, amount, date,
+      time: new Date().toLocaleString(), lang, ineligible: true};
+    submitBlockedToSheets(ineligData);
+    saveBlockedRecord(ineligData);
+    showBlocked('inelig');
+    return;
+  }
+
+  // Duplicate check — log duplicate attempt to sheet
+  if(hasPlayed(code, invoice, date)){
+    const dupData = {name, code, invoice, amount, date,
+      time: new Date().toLocaleString(), lang, duplicate: true};
+    submitBlockedToSheets(dupData);
+    saveBlockedRecord(dupData);
+    showBlocked('dup');
+    return;
+  }
+
+  player = {name, code, invoice, amount, date, time: new Date().toLocaleTimeString()};
+  goTo('screen-processing');
+
+  // Simulate brief processing then start game
+  setTimeout(()=>{
+    startGame();
+  }, 1400);
+}
+
+function showBlocked(type){
+  const t_ = document.getElementById('blocked-title');
+  const m_ = document.getElementById('blocked-msg');
+  const i_ = document.getElementById('blocked-icon');
+  if(type === 'inelig'){
+    i_.textContent = '❌';
+    t_.textContent = t('ineligTitle');
+    m_.textContent = t('ineligMsg');
+  } else {
+    i_.textContent = '🚫';
+    t_.textContent = t('blockedTitle');
+    m_.textContent = t('blockedMsg');
+  }
+  document.getElementById('btn-blocked-back').textContent = t('btnBlockedBack');
+  goTo('screen-blocked');
+}
+
+/* ─── GAME INIT ──────────────────────────────────── */
+function startGame(){
+  shotResults = [];
+  currentShot = 0;
+  goalsScored = 0;
+  aimX = null; aimY = null;
+  shooting = false;
+
+  document.getElementById('g-player-name').textContent = player.name;
+  document.getElementById('g-goals-count').textContent = '0';
+  updateShotCounter();
+
+  // Reset dots
+  for(let i=0;i<5;i++){
+    const d = document.getElementById(`dot-${i}`);
+    d.className = 'shot-dot';
+    d.textContent = '';
+  }
+
+  // Reset aim cursor & button
+  document.getElementById('aim-cursor').style.display = 'none';
+  document.getElementById('btn-shoot').disabled = true;
+  document.getElementById('btn-shoot-lbl').textContent = t('btnAimFirst');
+  document.getElementById('shoot-hint').textContent = t('shotHint');
+  document.getElementById('shoot-hint').classList.remove('hidden');
+
+  // Position GK at center
+  positionGK('center');
+
+  goTo('screen-game');
+  setupShotZone();
+}
+
+function updateShotCounter(){
+  document.getElementById('g-shot-counter').textContent =
+    `${t('shotCounter')} ${currentShot+1} ${t('of')} 5`;
+}
+
+/* ─── GOALKEEPER MOVEMENT ────────────────────────── */
+const GK_POSITIONS = {
+  left:  12,  // % from left
+  center:40,
+  right: 66
+};
+function positionGK(pos){
+  gkPosition = pos;
+  const zone = document.getElementById('shot-zone');
+  const gk   = document.getElementById('goalkeeper');
+  const zoneW = zone.getBoundingClientRect().width || 360;
+  const gkW   = gk.getBoundingClientRect().width  || 60;
+  const pct = GK_POSITIONS[pos] / 100;
+  gk.style.left = (pct * zoneW) + 'px';
+  gk.style.bottom = '0px';
+}
+function moveGKRandom(){
+  const positions = ['left','center','right'];
+  const pick = positions[Math.floor(Math.random()*3)];
+  positionGK(pick);
+}
+
+/* ─── SHOT ZONE INPUT ────────────────────────────── */
+function setupShotZone(){
+  const zone = document.getElementById('shot-zone');
+  zone.addEventListener('mousemove', onAimMove, {passive:true});
+  zone.addEventListener('touchmove',  onAimTouch, {passive:true});
+  zone.addEventListener('click',      onZoneShoot);
+  zone.addEventListener('touchend',   onZoneTouchShoot, {passive:false});
+}
+function teardownShotZone(){
+  const zone = document.getElementById('shot-zone');
+  zone.removeEventListener('mousemove', onAimMove);
+  zone.removeEventListener('touchmove', onAimTouch);
+  zone.removeEventListener('click', onZoneShoot);
+  zone.removeEventListener('touchend', onZoneTouchShoot);
+}
+function getZoneCoords(e, zone){
+  const r = zone.getBoundingClientRect();
+  let x,y;
+  if(e.touches || e.changedTouches){
+    const t = e.touches[0] || e.changedTouches[0];
+    x = t.clientX - r.left; y = t.clientY - r.top;
+  } else {
+    x = e.clientX - r.left; y = e.clientY - r.top;
+  }
+  return {x: Math.max(0,Math.min(x,r.width)), y: Math.max(0,Math.min(y,r.height))};
+}
+function onAimMove(e){
+  if(shooting) return;
+  const zone = document.getElementById('shot-zone');
+  const {x,y} = getZoneCoords(e,zone);
+  setAimCursor(x,y);
+}
+function onAimTouch(e){
+  if(shooting) return;
+  const zone = document.getElementById('shot-zone');
+  const {x,y} = getZoneCoords(e,zone);
+  setAimCursor(x,y);
+}
+function setAimCursor(x,y){
+  aimX = x; aimY = y;
+  const cur = document.getElementById('aim-cursor');
+  cur.style.display = 'block';
+  cur.style.left = x+'px';
+  cur.style.top  = y+'px';
+  const btn = document.getElementById('btn-shoot');
+  btn.disabled = false;
+  document.getElementById('btn-shoot-lbl').textContent = t('btnShoot');
+}
+function onZoneShoot(e){
+  if(shooting) return;
+  const zone = document.getElementById('shot-zone');
+  const {x,y} = getZoneCoords(e,zone);
+  setAimCursor(x,y);
+  executeShot(x,y);
+}
+function onZoneTouchShoot(e){
+  if(shooting) return;
+  e.preventDefault();
+  const zone = document.getElementById('shot-zone');
+  const {x,y} = getZoneCoords(e,zone);
+  setAimCursor(x,y);
+  executeShot(x,y);
+}
+function handleShootBtn(){
+  if(shooting||aimX===null) return;
+  executeShot(aimX, aimY);
+}
+
+/* ─── SHOT EXECUTION ────────────────────────────── */
+function executeShot(x, y){
+  if(shooting || currentShot >= 5) return;
+  shooting = true;
+
+  // Move GK randomly before shot resolves
+  moveGKRandom();
+
+  // Disable interaction
+  document.getElementById('btn-shoot').disabled = true;
+  document.getElementById('shoot-hint').classList.add('hidden');
+
+  // Determine result by probability
+  const prob = SHOT_PROBS[currentShot] || 0.5;
+  const isGoal = Math.random() < prob;
+
+  // Animate ball flight
+  animateBall(x, y, isGoal, ()=>{
+    // Update state
+    shotResults.push(isGoal ? 'goal' : 'miss');
+    if(isGoal) goalsScored++;
+    document.getElementById('g-goals-count').textContent = goalsScored;
+
+    // Update dot
+    const dot = document.getElementById(`dot-${currentShot}`);
+    dot.className = `shot-dot ${isGoal ? 'goal' : 'miss'}`;
+    dot.textContent = isGoal ? '✓' : '✗';
+
+    // Show label
+    const lbl = document.getElementById('shot-result-label');
+    lbl.textContent = isGoal ? t('goalLbl') : t('missLbl');
+    lbl.className   = `shot-result-label show ${isGoal ? 'goal-lbl' : 'miss-lbl'}`;
+
+    // Flash
+    const flashEl = document.getElementById(isGoal ? 'goal-flash' : 'miss-flash');
+    flashEl.style.opacity = '1';
+    setTimeout(()=>{ flashEl.style.opacity='0'; }, 500);
+
+    setTimeout(()=>{
+      lbl.className = 'shot-result-label';
+      currentShot++;
+
+      if(currentShot >= 5){
+        teardownShotZone();
+        setTimeout(showResult, 600);
+      } else {
+        shooting = false;
+        aimX = null; aimY = null;
+        document.getElementById('aim-cursor').style.display = 'none';
+        document.getElementById('btn-shoot').disabled = true;
+        document.getElementById('btn-shoot-lbl').textContent = t('btnAimFirst');
+        document.getElementById('shoot-hint').classList.remove('hidden');
+        updateShotCounter();
+        positionGK('center');
+      }
+    }, 900);
+  });
+}
+
+function animateBall(targetX, targetY, isGoal, cb){
+  const zone = document.getElementById('shot-zone');
+  const rect  = zone.getBoundingClientRect();
+  const ball  = document.getElementById('ball-fly');
+  const zW = rect.width, zH = rect.height;
+
+  // Start at penalty spot (~center bottom)
+  const startX = zW * 0.5;
+  const startY = zH * 0.85;
+
+  // Destination: if goal → near target, if miss → slightly off net
+  let destX = targetX, destY = targetY;
+  if(!isGoal){
+    // Deviate to miss the goal frame
+    const dev = (Math.random() > 0.5 ? 1 : -1);
+    destX = targetX + dev * (zW * 0.25 + Math.random() * zW * 0.15);
+    destY = targetY - zH * (0.05 + Math.random() * 0.1);
+  } else {
+    destY = targetY * 0.6; // higher up in the net
+  }
+
+  ball.style.opacity   = '1';
+  ball.style.left      = startX + 'px';
+  ball.style.top       = startY + 'px';
+  ball.style.transform = 'translate(-50%,-50%) scale(1)';
+  ball.style.transition = 'none';
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      ball.style.transition = 'left .32s ease-in, top .28s ease-in, transform .32s ease-in, opacity .1s .28s';
+      ball.style.left      = destX + 'px';
+      ball.style.top       = destY + 'px';
+      ball.style.transform = 'translate(-50%,-50%) scale(0.6) rotate(360deg)';
+      setTimeout(()=>{
+        ball.style.opacity = '0';
+        cb();
+      }, 360);
+    });
+  });
+}
+
+/* ─── RESULT SCREEN ─────────────────────────────── */
+function showResult(){
+  // Save to localStorage record
+  markPlayed(player.code, player.invoice, player.date);
+  saveRecord();
+
+  // Build recap dots
+  const dotsEl = document.getElementById('r-recap-dots');
+  dotsEl.innerHTML = '';
+  shotResults.forEach(r=>{
+    const d = document.createElement('div');
+    d.className = `recap-dot ${r}`;
+    d.textContent = r === 'goal' ? '⚽' : '✗';
+    dotsEl.appendChild(d);
+  });
+
+  document.getElementById('r-goals-big').textContent = goalsScored;
+  document.getElementById('r-goals-label').textContent = t('rGoalsLbl');
+  document.getElementById('btn-play-again').textContent = t('btnNewPlayer');
+
+  const winSec  = document.getElementById('r-win-section');
+  const lossSec = document.getElementById('r-loss-section');
+
+  if(goalsScored > 0){
+    winSec.style.display  = '';
+    lossSec.style.display = 'none';
+    document.getElementById('r-win-msg').textContent  = t('rWinMsg');
+    document.getElementById('r-gift-name').textContent = PRODUCT_NAME;
+    document.getElementById('r-gift-qty').textContent  = `× ${goalsScored}`;
+    document.getElementById('r-gift-sub').textContent  = t('rGiftSub');
+    spawnConfetti();
+  } else {
+    winSec.style.display  = 'none';
+    lossSec.style.display = '';
+    document.getElementById('r-loss-msg').textContent = t('rLossMsg');
+    document.getElementById('r-loss-sub').textContent = t('rLossSub');
+  }
+
+  goTo('screen-result');
+  submitToSheets();
+}
+
+/* ─── RESET ──────────────────────────────────────── */
+function resetGame(){
+  player = {};
+  shotResults = []; currentShot = 0; goalsScored = 0;
+  aimX = null; aimY = null; shooting = false;
+  document.getElementById('reg-error').classList.remove('show');
+  document.getElementById('f-name').value='';
+  document.getElementById('f-code').value='';
+  document.getElementById('f-invoice').value='';
+  document.getElementById('f-amount').value='';
+  document.getElementById('confetti-container').innerHTML='';
+  applyTranslations();
+  goTo('screen-lang');
+}
+
+/* ─── GOOGLE SHEETS SUBMIT ───────────────────────── */
+function submitToSheets(){
+  if(GOOGLE_SCRIPT_URL === "YOUR_WEB_APP_URL_HERE") return;
+  const payload = {
+    name:      player.name,
+    code:      player.code,
+    invoice:   player.invoice,
+    amount:    player.amount,
+    date:      player.date,
+    goals:     goalsScored,
+    giftQty:   goalsScored,
+    giftName:  goalsScored > 0 ? PRODUCT_NAME : "None",
+    shots:     shotResults.join(','),
+    lang:      lang,
+    time:      new Date().toLocaleString(),
+    duplicate: false,
+    ineligible:false
+  };
+  sendToSheets(payload);
+}
+
+function submitBlockedToSheets(data){
+  if(GOOGLE_SCRIPT_URL === "YOUR_WEB_APP_URL_HERE") return;
+  sendToSheets(data);
+}
+
+function sendToSheets(payload){
+  fetch(GOOGLE_SCRIPT_URL, {
+    method:'POST',
+    mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(()=>{});
+}
+
+/* ─── LOCAL RECORDS (admin fallback) ─────────────── */
+const RECORDS_KEY = 'shal_records';
+function saveRecord(){
+  const records = JSON.parse(localStorage.getItem(RECORDS_KEY)||'[]');
+  records.push({
+    id:        Date.now(),
+    name:      player.name,
+    code:      player.code,
+    invoice:   player.invoice,
+    amount:    player.amount,
+    date:      player.date,
+    goals:     goalsScored,
+    giftQty:   goalsScored,
+    giftName:  goalsScored > 0 ? PRODUCT_NAME : "None",
+    shots:     shotResults.join(','),
+    lang,
+    time:      new Date().toLocaleString(),
+    duplicate: false,
+    ineligible:false,
+    status:    'played'
+  });
+  localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+}
+
+function saveBlockedRecord(data){
+  const records = JSON.parse(localStorage.getItem(RECORDS_KEY)||'[]');
+  records.push({
+    id:        Date.now(),
+    name:      data.name      || '',
+    code:      data.code      || '',
+    invoice:   data.invoice   || '',
+    amount:    data.amount    || 0,
+    date:      data.date      || '',
+    goals:     '-',
+    giftQty:   0,
+    giftName:  '-',
+    shots:     '-',
+    lang:      data.lang      || '',
+    time:      data.time      || new Date().toLocaleString(),
+    duplicate: data.duplicate  || false,
+    ineligible:data.ineligible || false,
+    status:    data.duplicate ? 'duplicate' : 'ineligible'
+  });
+  localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+}
+
+function getRecords(){
+  return JSON.parse(localStorage.getItem(RECORDS_KEY)||'[]');
+}
+
+/* ─── CONFETTI ───────────────────────────────────── */
+function spawnConfetti(){
+  const container = document.getElementById('confetti-container');
+  container.innerHTML = '';
+  const colors = ['#FFD700','#0057A8','#00A79D','#fff','#ff6b6b','#4ade80'];
+  for(let i=0;i<70;i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left       = Math.random()*100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.animationDuration = (1.8 + Math.random()*2) + 's';
+    piece.style.animationDelay   = (Math.random()*0.8) + 's';
+    piece.style.transform  = `rotate(${Math.random()*360}deg)`;
+    piece.style.width      = (6+Math.random()*8)+'px';
+    piece.style.height     = (10+Math.random()*10)+'px';
+    container.appendChild(piece);
+  }
+}
+
+/* ─── ADMIN ──────────────────────────────────────── */
+function adminLogin(){
+  const pw = document.getElementById('admin-pw').value;
+  const err = document.getElementById('admin-login-error');
+  if(pw === ADMIN_PASSWORD){
+    err.style.display='none';
+    renderAdminDashboard();
+    goTo('screen-admin');
+  } else {
+    err.style.display='block';
+  }
+}
+function adminLogout(){
+  document.getElementById('admin-pw').value='';
+  goTo('screen-lang');
+}
+
+function renderAdminDashboard(){
+  const records    = getRecords();
+  const played     = records.filter(r=>r.status==='played');
+  const duplicates = records.filter(r=>r.status==='duplicate');
+  const ineligible = records.filter(r=>r.status==='ineligible');
+  const wins       = played.filter(r=>r.goals>0).length;
+  const totalGoals = played.reduce((a,r)=>a+(Number(r.goals)||0),0);
+  const avgGoals   = played.length ? (totalGoals/played.length).toFixed(1) : 0;
+
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card"><div class="num">${played.length}</div><div class="lbl">Total Played</div></div>
+    <div class="stat-card"><div class="num">${wins}</div><div class="lbl">Won a Gift</div></div>
+    <div class="stat-card"><div class="num">${totalGoals}</div><div class="lbl">Total Goals</div></div>
+    <div class="stat-card"><div class="num">${avgGoals}</div><div class="lbl">Avg Goals</div></div>
+    <div class="stat-card"><div class="num" style="color:#ff8888">${duplicates.length}</div><div class="lbl">Duplicates</div></div>
+    <div class="stat-card"><div class="num" style="color:#ffaa44">${ineligible.length}</div><div class="lbl">Ineligible</div></div>
+  `;
+
+  const cols = ['#','Status','Name','Code','Invoice','Amount (Kwz)','Date','Time','Goals','Gift Qty','Gift','Shots','Lang'];
+  document.getElementById('admin-thead').innerHTML = cols.map(c=>`<th>${c}</th>`).join('');
+  renderAdminTable();
+}
+
+function statusBadge(r){
+  if(r.status==='duplicate'||r.duplicate)
+    return '<span class="badge" style="background:rgba(232,52,52,0.2);color:#ff8888;border:1px solid #e83434">&#128257; Duplicate</span>';
+  if(r.status==='ineligible'||r.ineligible)
+    return '<span class="badge" style="background:rgba(255,160,0,0.15);color:#ffbb55;border:1px solid #ff9900">&#10060; Ineligible</span>';
+  return '<span class="badge badge-goal">&#10003; Played</span>';
+}
+
+function renderAdminTable(){
+  const records = getRecords();
+  const search  = (document.getElementById('admin-search')?.value||'').toLowerCase();
+  const filter  = document.getElementById('admin-filter')?.value||'all';
+
+  let filtered = records.filter(r=>{
+    const matchSearch = !search ||
+      (r.name||'').toLowerCase().includes(search) ||
+      (r.code||'').toLowerCase().includes(search) ||
+      (r.invoice||'').toLowerCase().includes(search);
+    const matchFilter = filter==='all' ||
+      (filter==='duplicate' && (r.duplicate||r.status==='duplicate')) ||
+      (filter==='ineligible' && (r.ineligible||r.status==='ineligible'));
+    return matchSearch && matchFilter;
+  }).reverse();
+
+  document.getElementById('admin-count').textContent = filtered.length + ' records';
+
+  if(!filtered.length){
+    document.getElementById('admin-tbody').innerHTML = '<tr><td colspan="13" style="text-align:center;color:rgba(255,255,255,0.3);padding:24px">No records found</td></tr>';
+    return;
+  }
+
+  const isPlayed = r => r.status==='played' || (!r.duplicate && !r.ineligible && r.status!=='duplicate' && r.status!=='ineligible');
+
+  document.getElementById('admin-tbody').innerHTML = filtered.map((r,i)=>{
+    const played = isPlayed(r);
+    return '<tr>' +
+      '<td style="color:rgba(255,255,255,0.4)">' + (filtered.length-i) + '</td>' +
+      '<td>' + statusBadge(r) + '</td>' +
+      '<td style="font-weight:600">' + (r.name||'—') + '</td>' +
+      '<td style="color:var(--teal-light)">' + (r.code||'—') + '</td>' +
+      '<td>' + (r.invoice||'—') + '</td>' +
+      '<td>' + Number(r.amount||0).toLocaleString() + '</td>' +
+      '<td>' + (r.date||'—') + '</td>' +
+      '<td style="color:rgba(255,255,255,0.5)">' + (r.time||'—') + '</td>' +
+      '<td>' + (played ? '<span class="badge '+(Number(r.goals)>0?'badge-goal':'badge-miss')+'">'+(r.goals)+' &#9917;</span>' : '<span style="color:rgba(255,255,255,0.3)">—</span>') + '</td>' +
+      '<td style="font-weight:700;color:var(--gold)">' + (played ? (r.giftQty||0) : '—') + '</td>' +
+      '<td style="font-size:12px;color:rgba(255,255,255,0.7)">' + (r.giftName||'—') + '</td>' +
+      '<td style="font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:1px">' + (r.shots||'—') + '</td>' +
+      '<td style="font-size:11px;color:rgba(255,255,255,0.4)">' + (r.lang||'').toUpperCase() + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
+function exportCSV(){
+  const records = getRecords();
+  if(!records.length){ alert('No records to export.'); return; }
+  const headers = ['Status','Name','Code','Invoice','Amount (Kwz)','Date','Time','Goals','Gift Qty','Gift','Shots','Lang'];
+  const rows = records.map(r=>{
+    const status = r.status==='duplicate' ? 'Duplicate' : r.status==='ineligible' ? 'Ineligible' : 'Played';
+    return [
+      status,
+      `"${r.name||''}"`,
+      r.code||'',
+      r.invoice||'',
+      r.amount||0,
+      r.date||'',
+      `"${r.time||''}"`,
+      r.goals||'',
+      r.giftQty||'',
+      `"${r.giftName||''}"`,
+      r.shots||'',
+      (r.lang||'').toUpperCase()
+    ].join(',');
+  });
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `shalina-goal-challenge-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+/* ─── ADMIN SHORTCUT ─────────────────────────────── */
+// Access admin via URL hash: yoursite.html#admin
+if(window.location.hash === '#admin'){
+  window.addEventListener('load',()=>{ goTo('screen-admin-login'); });
+}
+</script>
+</body>
+</html>
